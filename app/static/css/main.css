@@ -2385,37 +2385,6 @@ input[type="radio"] {
     text-align: center;
 }
 
-/* The goal checkboxes: one clickable row each. */
-.goal-list {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--space);
-    display: grid;
-    gap: 0.5rem;
-}
-.goal-list li {
-    position: relative;
-}
-.goal-list label {
-    display: block;
-    padding: 0.7rem 0.9rem 0.7rem 2.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-}
-.goal-list input {
-    position: absolute;
-    left: 0.9rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.1rem;
-    height: 1.1rem;
-}
-.goal-list li:has(input:checked) label {
-    border-color: var(--color-primary);
-    background: var(--color-info-bg);
-}
-
 /* ---------- Trips: "Pack a suitcase" ---------- */
 
 .trips-layout {

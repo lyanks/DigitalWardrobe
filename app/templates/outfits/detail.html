@@ -41,7 +41,7 @@
       <img src="{{ url_for('main.uploaded_file', filename=outfit.image_path) }}"
            alt="{{ outfit.name }}" class="outfit-photo">
     {% endif %}
-    {% if outfit.idea %}
+    {% if outfit.idea and feature_on("ideas") %}
       <figure class="outfit-idea">
         {{ idea_picture(outfit.idea) }}
         <figcaption>

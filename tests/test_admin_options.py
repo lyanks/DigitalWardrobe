@@ -108,9 +108,11 @@ def test_last_visible_one_stays(client):
     assert option("style", last.value) is not None
 
 
-def test_dashboard_numbers_and_goals(client):
-    register(client, skip_setup=False)
-    client.post("/welcome/2", data={"goals": ["plan", "track"]})
+def test_dashboard_numbers_and_old_goal_answers(client):
+    register(client)
+    # Answers from before 28.12.2026, when the setup wizard still asked.
+    db.session.add_all([GoalAnswer(goal="plan"), GoalAnswer(goal="track")])
+    db.session.commit()
     add_item(client)
     logout(client)
     admin(client)
@@ -119,3 +121,10 @@ def test_dashboard_numbers_and_goals(client):
     assert '<span class="stat-number">1</span> item' in page
     assert "Plan outfits ahead" in page
     assert db.session.scalar(db.select(db.func.count()).select_from(GoalAnswer)) == 2
+
+
+def test_dashboard_without_goal_answers(client):
+    admin(client)
+    response = client.get("/admin")
+    assert response.status_code == 200
+    assert "Why people use the app" not in response.get_data(as_text=True)

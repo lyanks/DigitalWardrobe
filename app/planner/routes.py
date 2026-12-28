@@ -18,6 +18,7 @@ from app.services.planner import (
     shift_month, weekday_names,
 )
 from app.services.trips import trip_for_each_day, trips_between
+from app.features import feature_on
 
 bp = Blueprint("planner", __name__, url_prefix="/planner")
 
@@ -59,10 +60,13 @@ def index():
     # the neighbouring months at the start and the end.
     entries = entries_between(current_user.id, weeks[0][0], weeks[-1][-1])
     # Trips show as a bar across their days.
-    trips = trip_for_each_day(
-        trips_between(current_user.id, weeks[0][0], weeks[-1][-1]),
-        [day for week in weeks for day in week],
-    )
+    # Trips switched off (config.py): no trip bars on the calendar.
+    trips = {}
+    if feature_on("trips"):
+        trips = trip_for_each_day(
+            trips_between(current_user.id, weeks[0][0], weeks[-1][-1]),
+            [day for week in weeks for day in week],
+        )
 
     outfits = _my_outfits()
     form = ScheduleForm()

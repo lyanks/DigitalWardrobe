@@ -52,6 +52,24 @@ class Config:
     BEHIND_PROXY = os.environ.get("BEHIND_PROXY") == "1"
     SESSION_COOKIE_SECURE = BEHIND_PROXY
 
+    # Feature switches (app/features.py). These parts of the app are hidden
+    # for now and get tested later, one batch at a time. To switch one on,
+    # delete its line here. On the server you can also add, for example,
+    # FEATURES_ON=trips,ideas to .env: those names are switched on without
+    # changing this file.
+    FEATURES_OFF = {
+        "google_login",   # Sign in with Google
+        "guest_mode",     # Try it as a guest
+        "photo_editor",   # Remove a plain background + brush editor
+        "ai_details",     # AI fills in details from a photo
+        "shop_autofill",  # Fill in a wish from a shop link
+        "suggest_look",   # Suggest a look
+        "ideas",          # Ideas: Pinterest pins
+        "pin_ai",         # Make it with my clothes (AI for pins)
+        "trips",          # Trips and packing a suitcase
+        "data_export",    # Download my data
+    } - {name.strip() for name in os.environ.get("FEATURES_ON", "").split(",")}
+
 
 class TestConfig(Config):
     TESTING = True
@@ -65,3 +83,6 @@ class TestConfig(Config):
     ADMIN_EMAIL = "boss@example.com"
     # Tests never talk to the real AI: they swap ask_claude for a fake.
     ANTHROPIC_API_KEY = "test-key"
+    # Tests check every feature, so all are on. tests/test_features.py
+    # switches some off to check that they really disappear.
+    FEATURES_OFF = set()

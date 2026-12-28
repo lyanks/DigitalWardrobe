@@ -9,7 +9,9 @@
     {# One template for both "add" and "edit": item is None when adding. #}
     <form method="post" enctype="multipart/form-data" novalidate>
       {{ form.hidden_tag() }}  {# CSRF token, and image_url on wishes #}
-      {% if form.shop_url %}
+      {% if form.shop_url and not feature_on("shop_autofill") %}
+        {{ render_field(form.shop_url, placeholder="https://…") }}
+      {% elif form.shop_url %}
         {# Autofill: paste a link, press the button, autofill.js asks
            /api/fetch-product and fills in what the shop's page says. #}
         <div class="autofill" data-fetch-url="{{ url_for('api.fetch_product_info') }}">
@@ -27,10 +29,15 @@
              alt="{{ _('Current photo') }}" class="photo-preview" data-current-photo>
       {% endif %}
       {{ render_field(form.photo, accept="image/*") }}
+      {# The photo editor (feature "photo_editor" in config.py): switched off,
+         the photo is saved exactly as it was taken. #}
+      {% if feature_on("photo_editor") %}
       <div class="field checkbox" data-remove-background>{{ form.remove_background() }} {{ form.remove_background.label }}</div>
+      {% endif %}
       {% if form.remove_photo %}
         <div class="field checkbox">{{ form.remove_photo() }} {{ form.remove_photo.label }}</div>
       {% endif %}
+      {% if feature_on("photo_editor") %}
       <section class="photo-review" hidden
                data-cutout-url="{{ url_for('api.cutout_preview') }}"
                {% if ai_enabled %}data-details-url="{{ url_for('api.photo_details') }}"{% endif %}>
@@ -65,6 +72,7 @@
           </div>
         {% endif %}
       </section>
+      {% endif %}
 
       {{ render_field(form.name, placeholder=_("Blue denim jacket")) }}
       <div class="field-row">
@@ -103,8 +111,10 @@
 {% endblock %}
 
 {% block scripts %}
-  {% if form.shop_url %}
+  {% if form.shop_url and feature_on("shop_autofill") %}
     <script src="{{ url_for('static', filename='js/autofill.js') }}"></script>
   {% endif %}
-  <script src="{{ url_for('static', filename='js/photo_review.js') }}"></script>
+  {% if feature_on("photo_editor") %}
+    <script src="{{ url_for('static', filename='js/photo_review.js') }}"></script>
+  {% endif %}
 {% endblock %}

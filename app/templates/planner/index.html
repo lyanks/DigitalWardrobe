@@ -14,7 +14,9 @@
     </nav>
     {# Idea #1: what you wore without a saved outfit. #}
     <div class="actions">
-      <a href="{{ url_for('trips.index') }}" class="button button-outline">{{ _("Pack a suitcase") }}</a>
+      {% if feature_on("trips") %}
+        <a href="{{ url_for('trips.index') }}" class="button button-outline">{{ _("Pack a suitcase") }}</a>
+      {% endif %}
       <a href="{{ url_for('planner.log_look') }}" class="button button-outline">{{ _("Log a look") }}</a>
     </div>
   </div>

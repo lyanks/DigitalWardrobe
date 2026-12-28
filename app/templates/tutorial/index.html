@@ -6,13 +6,14 @@
 {% block body_class %}{{ "" if current_user.is_authenticated else "public" }}{% endblock %}
 
 {# One feature: a number, an icon, a title, a sentence and up to three tips.
-   "endpoint" is where "Open" takes you (only shown when you're logged in). #}
+   "endpoint" is where "Open" takes you (only shown when you're logged in).
+   "feature" (optional): the step is left out while that feature is off. #}
 {% set features = [
   {"icon": "hanger", "title": _("Add your clothes"), "endpoint": "wardrobe.create", "open": _("Add an item"),
    "text": _("Everything starts in your wardrobe: one item for each piece you own."),
-   "tips": [_("Take a photo on a plain background, and the app cuts it away."),
-            _("Paste a shop link and the name, brand and photo fill themselves in."),
-            _("Filter by category, colour and season, or drag cards into your own order.")]},
+   "tips": ([_("Take a photo on a plain background, and the app cuts it away.")] if feature_on("photo_editor") else [])
+           + ([_("Paste a shop link and the name, brand and photo fill themselves in.")] if feature_on("shop_autofill") else [])
+           + [_("Filter by category, colour and season, or drag cards into your own order.")]},
   {"icon": "outfit", "title": _("Put outfits together"), "endpoint": "outfits.create", "open": _("New outfit"),
    "text": _("Pick a top and a bottom (or a dress), add shoes and extras, and save it under a name."),
    "tips": [_("Add a photo of yourself wearing it."),
@@ -25,7 +26,7 @@
    "text": _("Drag clothes onto the washer in the corner of your wardrobe."),
    "tips": [_("Clothes in the wash look faded, and the planner reminds you about them."),
             _("Press It's clean on the item when it's back.")]},
-  {"icon": "suitcase", "title": _("Pack a suitcase"), "endpoint": "trips.index", "open": _("Plan a trip"),
+  {"icon": "suitcase", "title": _("Pack a suitcase"), "endpoint": "trips.index", "feature": "trips", "open": _("Plan a trip"),
    "text": _("Add a trip with its dates. Your suitcase is on one side and your wardrobe on the other: drag clothes in."),
    "tips": [_("Drop a whole outfit to pack all of it at once."),
             _("Tick each piece as it goes in the bag. The trip shows on your calendar.")]},
@@ -39,11 +40,11 @@
   <section class="tutorial-head">
     <p class="eyebrow">{{ _("Tutorial") }}</p>
     <h1 class="big-title">{{ _("How it works") }}</h1>
-    <p class="muted">{{ _("Six things the app does for you, in the order most people use them.") }}</p>
+    <p class="muted">{{ _("What the app does for you, in the order most people use it.") }}</p>
   </section>
 
   <ol class="tutorial-steps">
-    {% for feature in features %}
+    {% for feature in features if not feature.feature or feature_on(feature.feature) %}
       <li class="tutorial-step">
         <span class="tutorial-number" aria-hidden="true">{{ "%02d" | format(loop.index) }}</span>
         <span class="tutorial-icon" aria-hidden="true">{% include "tutorial/_icons.html" %}</span>

@@ -1,30 +1,30 @@
 """Idea #7: "Set up your wardrobe", a short wizard right after sign-up.
 
-Three steps: 1 name, 2 why you use the app, 3 theme. Each step has "Skip",
-and "Skip the setup" ends it at once. Finishing (or skipping) fills in
-User.onboarded_at, so the wizard never shows up again. Name and look can
-be changed later on the profile page.
+Two steps: 1 name, 2 theme. Each step has "Skip", and "Skip the setup"
+ends it at once. Finishing (or skipping) fills in User.onboarded_at, so the
+wizard never shows up again. Name and look can be changed later on the
+profile page.
 
-Step 2 is anonymous: the answers are counted (GoalAnswer) but not saved
-on the user, so it isn't on the profile page.
+(There used to be a step "Why do you use Digital Wardrobe?". It was taken
+out on 28.12.2026. The answers given before that are still in the
+GoalAnswer table: see them with `flask goals` or on the admin dashboard.)
 """
-from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models import GoalAnswer, utcnow
+from app.models import utcnow
 from app.themes import THEMES
-from app.welcome.forms import GoalsForm, NameForm, SkipForm, WelcomeLookForm
+from app.welcome.forms import NameForm, SkipForm, WelcomeLookForm
 
 bp = Blueprint("welcome", __name__, url_prefix="/welcome")
 
 # step number -> (heading, form class)
 STEPS = {
     1: (_l("What should we call you?"), NameForm),
-    2: (_l("Why do you use Digital Wardrobe?"), GoalsForm),
-    3: (_l("Pick your look"), WelcomeLookForm),
+    2: (_l("Pick your look"), WelcomeLookForm),
 }
 
 
@@ -93,19 +93,6 @@ def _save_name(form):
     current_user.display_name = form.display_name.data or None
 
 
-def _save_goals(form):
-    """Add one anonymous row per ticked reason.
-
-    The session cookie (in the browser, not in the database) remembers who
-    already answered, so going back to step 2 and pressing Next again
-    doesn't count anyone twice.
-    """
-    if session.get("goals_answered") == current_user.id:
-        return
-    db.session.add_all(GoalAnswer(goal=key) for key in form.goals.data)
-    session["goals_answered"] = current_user.id
-
-
 def _save_look(form):
     current_user.theme = form.theme.data
     current_user.accent_color = (
@@ -115,8 +102,7 @@ def _save_look(form):
 
 SAVERS = {
     1: _save_name,
-    2: _save_goals,
-    3: _save_look,
+    2: _save_look,
 }
 
 
@@ -124,7 +110,7 @@ def _prefill(number, form):
     if number == 1:
         form.username.data = current_user.username
         form.display_name.data = current_user.display_name
-    elif number == 3:
+    elif number == 2:
         form.theme.data = current_user.theme
         form.use_theme_accent.data = current_user.accent_color is None
         form.accent_color.data = current_user.accent_color or "#c4a8ff"

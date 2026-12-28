@@ -14,6 +14,7 @@ from app.models import Item, Outfit, WearLog
 from app.services.planner import coming_week
 from app.services.stats import not_worn_lately, wardrobe_stats
 from app.services.trips import trip_for_each_day, trips_between
+from app.features import feature_on
 
 bp = Blueprint("main", __name__)
 
@@ -24,9 +25,12 @@ def index():
         return render_template("index.html", title=_("Home"))
 
     week = coming_week(current_user.id)
-    trips = trip_for_each_day(
-        trips_between(current_user.id, week[0][0], week[-1][0]), [day for day, _ in week]
-    )
+    # Trips switched off (config.py): no trip bars on the calendar.
+    trips = {}
+    if feature_on("trips"):
+        trips = trip_for_each_day(
+            trips_between(current_user.id, week[0][0], week[-1][0]), [day for day, _ in week]
+        )
     forgotten = not_worn_lately(current_user.id, limit=4)
     mine = Item.owned_by(current_user.id)
     recent = db.session.scalars(mine.order_by(Item.created_at.desc()).limit(4)).all()

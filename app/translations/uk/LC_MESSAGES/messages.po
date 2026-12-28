@@ -966,8 +966,6 @@ msgstr "Зареєструватися"
 msgid "Since some of its clothes were deleted, this outfit is incomplete:"
 msgstr "Частину речей цього образу видалено, тож він неповний:"
 
-msgid "Six things the app does for you, in the order most people use them."
-msgstr "Шість речей, які застосунок робить для тебе, у тому порядку, в якому ними користується більшість."
 
 msgid "Size"
 msgstr "Розмір"
@@ -1134,6 +1132,9 @@ msgstr "Уже позначені вдягання й далі рахуютьс�
 
 msgid "Welcome! Your account is ready."
 msgstr "Вітаємо! Твій акаунт готовий."
+
+msgid "What the app does for you, in the order most people use it."
+msgstr "Що застосунок робить для тебе, у тому порядку, в якому ним користується більшість."
 
 msgid "What did you wear?"
 msgstr "Що було на тобі?"

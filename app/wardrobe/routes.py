@@ -18,8 +18,16 @@ from app.services.stats import last_worn_date
 from app import options
 from app.wardrobe.choices import PRIORITIES
 from app.wardrobe.forms import WISH_FIELDS, BoughtForm, DeleteForm, ItemForm
+from app.features import feature_on
 
 # url_prefix: every route below starts with /items.
+
+def _ai_details_on():
+    """AI details need a key (ai.py), the switch, and the photo editor that
+    sends the photo (both in config.py's FEATURES_OFF)."""
+    return ai.is_enabled() and feature_on("ai_details") and feature_on("photo_editor")
+
+
 bp = Blueprint("wardrobe", __name__, url_prefix="/items")
 
 
@@ -203,7 +211,7 @@ def create():
             return redirect(url_for("wardrobe.detail", item_id=item.id))
 
     return render_template("wardrobe/form.html", title=_("Add item"), form=form, item=None,
-                           ai_enabled=ai.is_enabled())
+                           ai_enabled=_ai_details_on())
 
 
 def _first_position():
@@ -254,7 +262,7 @@ def create_wish():
             return redirect(url_for("wardrobe.detail", item_id=item.id))
 
     return render_template("wardrobe/form.html", title=_("Add a wish"), form=form, item=None,
-                           ai_enabled=ai.is_enabled())
+                           ai_enabled=_ai_details_on())
 
 
 @bp.route("/<int:item_id>/bought", methods=["POST"])
@@ -357,7 +365,7 @@ def edit(item_id):
             return redirect(url_for("wardrobe.detail", item_id=item.id))
 
     return render_template("wardrobe/form.html", title=_("Edit %(name)s", name=item.name), form=form,
-                           item=item, ai_enabled=ai.is_enabled())
+                           item=item, ai_enabled=_ai_details_on())
 
 
 # ---------- Delete (two steps) ----------

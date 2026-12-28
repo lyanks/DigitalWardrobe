@@ -15,14 +15,11 @@
     <p class="muted wizard-count">{{ _("Step %(number)s of %(total)s", number=number, total=total) }}</p>
     <h1>{{ heading }}</h1>
 
-    <form method="post" novalidate class="{{ 'look-form' if number == 3 }}">
+    <form method="post" novalidate class="{{ 'look-form' if number == 2 }}">
       {{ form.hidden_tag() }}
       {% if number == 1 %}
         {{ render_field(form.username, autocomplete="username") }}
         {{ render_field(form.display_name, placeholder=_("How your name is shown")) }}
-      {% elif number == 2 %}
-        <p class="muted">{{ _("Pick as many as you like.") }}</p>
-        {{ form.goals(class="goal-list") }}
       {% else %}
         {{ look_fields(form, themes) }}
       {% endif %}
@@ -42,7 +39,7 @@
 {% endblock %}
 
 {% block scripts %}
-  {% if number == 3 %}
+  {% if number == 2 %}
     <script src="{{ url_for('static', filename='js/theme_preview.js') }}"></script>
   {% endif %}
 {% endblock %}

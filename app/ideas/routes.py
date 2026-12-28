@@ -24,6 +24,7 @@ from app.services.pin_match import match_pin
 from app.services.images import InvalidImageError, delete_image, save_image
 from app.services.pins import fetch_pin
 from app.services.product_page import FetchError, download_image
+from app.features import feature_on
 
 bp = Blueprint("ideas", __name__, url_prefix="/ideas")
 
@@ -91,7 +92,7 @@ def index():
             flash(_("Idea saved."), "success")
             return redirect(url_for("ideas.index"))
     return render_template("ideas/index.html", title=_("Ideas"), form=form, ideas=current_user.ideas,
-                           ai_enabled=ai.is_enabled())
+                           ai_enabled=ai.is_enabled() and feature_on("pin_ai"))
 
 
 @bp.route("/<int:idea_id>/suggest", methods=["POST"])

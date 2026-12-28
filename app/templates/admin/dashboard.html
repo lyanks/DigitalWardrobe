@@ -14,6 +14,8 @@
     <div class="stat-tile"><span class="stat-number">{{ numbers.used }}</span> {{ ngettext("code used", "codes used", numbers.used) }}</div>
   </div>
 
+  {# The wizard no longer asks (28.12.2026): this shows the old answers, if any. #}
+  {% if answered %}
   <section class="card">
     <h2>{{ _("Why people use the app") }}</h2>
     <p class="muted">{{ _("Anonymous answers from the setup after sign-up. Someone can pick several.") }}</p>
@@ -26,6 +28,6 @@
         </li>
       {% endfor %}
     </ul>
-    {% if not answered %}<p class="muted">{{ _("No answers yet.") }}</p>{% endif %}
   </section>
+  {% endif %}
 {% endblock %}

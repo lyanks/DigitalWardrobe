@@ -13,6 +13,7 @@ from app.services.images import InvalidImageError, delete_image, save_image
 from app.services.outfit_board import apply_layout, editor_spots, parse_layout, place
 from app.services.outfit_rules import outfit_problems, sort_by_slot
 from app.services.suggest import season_of, suggest
+from app.features import feature_on
 
 bp = Blueprint("outfits", __name__, url_prefix="/outfits")
 
@@ -59,7 +60,7 @@ def _render_form(title, form, groups, outfit):
     sent = parse_layout(form.layout.data, {item.id for item in items}) if form.is_submitted() else None
     spots, defaults = editor_spots(items, outfit.item_links if outfit else [], sent)
     return render_template("outfits/form.html", title=title, form=form, groups=groups, outfit=outfit,
-                           spots=spots, defaults=defaults, ideas=current_user.ideas)
+                           spots=spots, defaults=defaults, ideas=current_user.ideas if feature_on("ideas") else [])
 
 
 def _save_if_valid(form, outfit):

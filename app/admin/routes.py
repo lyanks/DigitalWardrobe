@@ -53,14 +53,13 @@ def index():
     answers = db.session.execute(
         db.select(GoalAnswer.goal, db.func.count()).group_by(GoalAnswer.goal)
     ).all()
-    # Every reason gets a row, also the ones nobody picked yet.
+    # Old answers only: the setup wizard stopped asking on 28.12.2026.
+    # Every reason gets a row, also the ones nobody picked. No answers at
+    # all = no rows (breakdown() would divide by zero).
     found = dict(answers)
-    goals = breakdown([(key, found.get(key, 0)) for key in GOALS])
-    biggest = max((row["count"] for row in goals), default=0)
+    goals = breakdown([(key, found.get(key, 0)) for key in GOALS]) if found else []
     for row in goals:
         row["label"] = tr(GOALS[row["label"]])
-        if not biggest:
-            row["percent"] = 0
     return render_template("admin/dashboard.html", title=_("Admin"), numbers=numbers,
                            goals=goals, answered=sum(found.values()))
 

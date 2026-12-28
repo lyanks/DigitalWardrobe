@@ -13,8 +13,10 @@
       <h1>{{ _("Make an account") }}</h1>
       <p class="auth-sub">{{ _("for your wardrobe") }}</p>
       <p class="auth-switch">{{ _("Already have one?") }}<br>{{ _("You can") }} <a href="{{ url_for('auth.login') }}">{{ _("log in here!") }}</a></p>
-      <p class="auth-switch">{{ _("No invite code?") }}</p>
-      {{ guest_button("button button-outline") }}
+      {% if feature_on("guest_mode") %}
+        <p class="auth-switch">{{ _("No invite code?") }}</p>
+        {{ guest_button("button button-outline") }}
+      {% endif %}
     </div>
     <div class="auth-form">
       <h2>{{ _("Sign up") }}</h2>

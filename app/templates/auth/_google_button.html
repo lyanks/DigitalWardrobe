@@ -1,8 +1,9 @@
-{# Only shown when GOOGLE_CLIENT_ID is set in .env. `config` is Flask's
+{# Only shown when GOOGLE_CLIENT_ID is set in .env and the google_login
+   feature is on (config.py). `config` is Flask's
    app.config, available in every template.
    On the sign-up page (google_signup) it's a button that sends the sign-up
    form to /login/google, so the invite code goes along. #}
-{% if config.GOOGLE_CLIENT_ID %}
+{% if config.GOOGLE_CLIENT_ID and feature_on("google_login") %}
   <p class="divider"><span>{{ _("or continue with") }}</span></p>
   {% if google_signup %}
   <button type="submit" form="signup-form" formaction="{{ url_for('auth.google_login') }}"

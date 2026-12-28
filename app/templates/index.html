@@ -174,8 +174,9 @@
       </h1>
       <div class="hero-actions intro-fade intro-late">
         {{ guest_button("button") }}
-        <a href="{{ url_for('auth.register') }}" class="button button-outline">{{ _("Sign up with an invite") }}</a>
-        {% if config.GOOGLE_CLIENT_ID %}
+        {# Without guest mode, sign-up is the main (filled) button. #}
+        <a href="{{ url_for('auth.register') }}" class="button{{ ' button-outline' if feature_on('guest_mode') }}">{{ _("Sign up with an invite") }}</a>
+        {% if config.GOOGLE_CLIENT_ID and feature_on("google_login") %}
           <a href="{{ url_for('auth.google_login') }}" class="button button-outline">{{ _("Continue with Google") }}</a>
         {% endif %}
         <a href="{{ url_for('tutorial.index') }}" class="hero-link">{{ _("See how it works") }} <span aria-hidden="true">→</span></a>

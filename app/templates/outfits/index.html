@@ -8,7 +8,9 @@
   <div class="page-head">
     <h1>{{ _("Your outfits") }}</h1>
     <div class="page-actions">
-      <a href="{{ url_for('outfits.suggest_look') }}" class="button button-outline">{{ _("Suggest a look") }}</a>
+      {% if feature_on("suggest_look") %}
+        <a href="{{ url_for('outfits.suggest_look') }}" class="button button-outline">{{ _("Suggest a look") }}</a>
+      {% endif %}
       <a href="{{ url_for('outfits.create') }}" class="button">{{ _("New outfit") }}</a>
     </div>
   </div>

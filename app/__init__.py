@@ -38,6 +38,10 @@ def create_app(config_class=Config):
     guests.register_routes(app)
     app.jinja_env.globals["is_guest"] = guests.is_guest
 
+    # Feature switches (app/features.py): FEATURES_OFF in config.py.
+    from app import features
+    features.init_app(app)
+
     # Languages. get_locale picks English or Ukrainian for each request;
     # compile_translations refreshes the compiled translations if needed.
     from app.i18n import compile_translations, get_locale
