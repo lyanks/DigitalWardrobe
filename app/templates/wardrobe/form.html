@@ -29,11 +29,10 @@
              alt="{{ _('Current photo') }}" class="photo-preview" data-current-photo>
       {% endif %}
       {{ render_field(form.photo, accept="image/*") }}
-      {# The photo editor (feature "photo_editor" in config.py): switched off,
-         the photo is saved exactly as it was taken. #}
-      {% if feature_on("photo_editor") %}
+      {# Always there: the server removes a plain background when the photo
+         is saved (services/images.py). Only the preview and the brush
+         editor below belong to the "photo_editor" switch in config.py. #}
       <div class="field checkbox" data-remove-background>{{ form.remove_background() }} {{ form.remove_background.label }}</div>
-      {% endif %}
       {% if form.remove_photo %}
         <div class="field checkbox">{{ form.remove_photo() }} {{ form.remove_photo.label }}</div>
       {% endif %}

@@ -105,8 +105,8 @@ def test_menu_and_pages_hide_the_links(site, client):
 def test_item_form_has_no_photo_editor_or_ai(site, client):
     register(client)
     html = page(client, "/items/new")
-    assert "Remove a plain background" not in html
     assert "photo_review.js" not in html
+    assert "photo-review" not in html
     assert "data-details-url" not in html
 
 
@@ -127,9 +127,10 @@ def test_core_pages_still_work(site, client):
         page(client, url)
 
 
-def test_a_photo_is_saved_as_it_was_taken(site, client):
+def test_plain_background_removal_stays_without_the_editor(site, client):
     register(client)
-    add_item(client, name="Red top", photo=make_image())
+    assert "Remove a plain background" in page(client, "/items/new")
+    add_item(client, name="Red top", photo=make_image(), remove_background="y")
     assert get_item("Red top").image_path
 
 

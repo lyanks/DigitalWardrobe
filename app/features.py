@@ -19,7 +19,7 @@ from flask import abort, current_app, request
 FEATURES = {
     "google_login": "Sign in with Google",
     "guest_mode": "Try it as a guest",
-    "photo_editor": "Remove a plain background + the brush editor",
+    "photo_editor": "Cut-out preview + the brush editor (plain background removal on save stays)",
     "ai_details": "AI fills in an item's details from its photo",
     "shop_autofill": "Fill in a wish from a shop link",
     "suggest_look": "Suggest a look (rules, weather, votes, undertone and body shape)",

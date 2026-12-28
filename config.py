@@ -60,7 +60,7 @@ class Config:
     FEATURES_OFF = {
         "google_login",   # Sign in with Google
         "guest_mode",     # Try it as a guest
-        "photo_editor",   # Remove a plain background + brush editor
+        "photo_editor",   # Cut-out preview + brush editor
         "ai_details",     # AI fills in details from a photo
         "shop_autofill",  # Fill in a wish from a shop link
         "suggest_look",   # Suggest a look
