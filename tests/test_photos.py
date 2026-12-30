@@ -4,7 +4,7 @@ import os
 
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from app.extensions import db
 from app.services.images import cut_out_background
@@ -62,6 +62,20 @@ def test_the_garment_touching_the_edge_is_fine():
     ImageDraw.Draw(image).rectangle((30, 20, 70, 99), fill="black")  # trousers off the bottom
     alpha = cut_out_background(image).getchannel("A")
     assert alpha.getpixel((5, 5)) == 0 and alpha.getpixel((50, 95)) == 255
+
+
+def test_no_white_line_around_the_garment():
+    """A real photo's edge is soft: pixels half garment, half background.
+    They used to stay as a thin light line around the cut-out."""
+    big = Image.new("RGB", (800, 800), "white")
+    ImageDraw.Draw(big).ellipse((100, 100, 700, 700), fill=(30, 30, 40))
+    soft = big.resize((400, 400), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(1.2))
+    buffer = io.BytesIO()
+    soft.save(buffer, "JPEG", quality=85)
+    cut = cut_out_background(Image.open(buffer))
+    # Visible pixels that are much lighter than the black garment = the line.
+    light = [pixel for pixel in cut.get_flattened_data() if pixel[3] > 40 and sum(pixel[:3]) / 3 > 95]
+    assert len(light) < 10
 
 
 def test_nothing_to_cut_returns_none():

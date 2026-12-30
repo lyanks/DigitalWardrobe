@@ -7,7 +7,7 @@ import os
 import uuid
 
 from flask_babel import gettext as _
-from PIL import Image, ImageChops, ImageFilter, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageFilter, ImageMath, ImageOps, UnidentifiedImageError
 
 # How far (0-255, per colour channel) a pixel may be from the background
 # colour and still count as background. Bigger = cuts more, also shadows.
@@ -19,6 +19,9 @@ WORK_SIZE = 500
 # At least this share of the photo's border must be the background colour,
 # otherwise the background is too busy (a room, a street) to cut this way.
 PLAIN_EDGE_SHARE = 0.6
+# Along the outline, for a garment barely different from the background,
+# never count less than this as "fully garment" (see _soft_edge).
+MIN_CONTRAST = 20
 
 
 class InvalidImageError(ValueError):
@@ -108,16 +111,81 @@ def cut_out_background(image, tolerance=BACKGROUND_TOLERANCE):
     if share > 0.95:
         return None
 
-    # Turn the list back into a small black-and-white picture, stretch it
-    # to the photo's size (BILINEAR gives a soft edge, not stairs), and flip
-    # it: alpha (see-through-ness) is 0 for background, 255 for the garment.
-    mask = Image.frombytes("L", (width, height), bytes(seen)).resize(rgb.size, Image.Resampling.BILINEAR)
-    # MinFilter trims a 1-pixel fringe of background colour off the edge,
-    # the blur softens it.
-    alpha = ImageChops.invert(mask).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1))
-    cut = image.convert("RGBA")
+    garment_small = ImageChops.invert(Image.frombytes("L", (width, height), bytes(seen)))
+    return _soft_edge(image, rgb, garment_small, colour, tolerance)
+
+
+def _soft_edge(image, rgb, garment_small, colour, tolerance):
+    """Turn the small yes/no garment map into a clean see-through edge.
+
+    Why not just stretch the map? Photo edges are soft: the last 1-3
+    pixels of a garment are a mix of the garment and the background
+    (anti-aliasing, JPEG, slight blur). The bucket calls those mixed
+    pixels "garment", so a thin white line stayed around the cut-out.
+
+    So along the edge only (a narrow band), every pixel is judged at
+    full size by how far its colour is from the background:
+      - as close as the bucket allows (tolerance): fully see-through,
+      - as different as the garment next to it: fully kept,
+      - in between: partly see-through.
+    Then the background colour is taken back out of those half pixels
+    ("decontamination"), so a half-white pixel of a black jumper turns
+    into a half-see-through black pixel instead of a grey one.
+    Inside the band (the core) and outside it nothing changes.
+    """
+    # The band is found on the small map (rank filters are slow on big
+    # pictures), 2 small pixels to each side of the outline, then
+    # stretched to full size.
+    def full_size(small):
+        return small.resize(rgb.size, Image.Resampling.BILINEAR)
+    core = full_size(garment_small.filter(ImageFilter.MinFilter(5))).point(
+        lambda value: 255 if value == 255 else 0)   # surely garment
+    near = full_size(garment_small.filter(ImageFilter.MaxFilter(5))).point(
+        lambda value: 255 if value else 0)          # garment or its edge
+
+    # How far each pixel is from the background colour: the biggest
+    # difference of its red, green and blue.
+    red, green, blue = ImageChops.difference(rgb, Image.new("RGB", rgb.size, colour)).split()
+    distance = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    # How different the garment itself is, just inside the edge: a black
+    # jumper on white is far from it, a cream one only a little. A mixed
+    # pixel's share of garment is then its own difference / that one.
+    small_distance = distance.resize(garment_small.size, Image.Resampling.BOX)
+    small_core = garment_small.filter(ImageFilter.MinFilter(3))
+    garment_distance = full_size(
+        ImageChops.multiply(small_distance, small_core).filter(ImageFilter.MaxFilter(7)))
+    softness = ImageMath.lambda_eval(
+        lambda args: args["min"](args["max"](
+            (args["d"] - tolerance) * 255 / args["max"](args["g"] - tolerance, MIN_CONTRAST), 0), 255),
+        d=distance.convert("F"), g=garment_distance.convert("F")).convert("L")
+
+    alpha = ImageChops.lighter(core, ImageChops.multiply(softness, near))
+    # A light blur against stairs, but it may only make pixels *more*
+    # see-through: blurring outward would paint background again.
+    alpha = ImageChops.darker(alpha, alpha.filter(ImageFilter.GaussianBlur(0.7)))
+
+    cut = _remove_background_colour(image.convert("RGB"), alpha, colour)
     cut.putalpha(alpha)
     return cut
+
+
+def _remove_background_colour(rgb, alpha, colour):
+    """Undo the mix in half see-through pixels.
+
+    A mixed pixel = garment * a + background * (1 - a), where a is its
+    alpha (0-1). Solved for the garment colour:
+        garment = background + (pixel - background) / a
+    Fully kept pixels (a = 1) don't change. Pillow's ImageMath does the
+    sum for every pixel at once, much faster than a Python loop.
+    """
+    channels = []
+    for band, background in zip(rgb.split(), colour):
+        fixed = ImageMath.lambda_eval(
+            lambda args: args["min"](args["max"](
+                background + (args["p"] - background) * 255 / args["max"](args["a"], 1), 0), 255),
+            p=band.convert("F"), a=alpha.convert("F"))
+        channels.append(fixed.convert("L"))
+    return Image.merge("RGB", channels).convert("RGBA")
 
 
 def save_image(file_storage, subfolder, max_size=1200, remove_background=False):

@@ -29,6 +29,10 @@
              alt="{{ _('Current photo') }}" class="photo-preview" data-current-photo>
       {% endif %}
       {{ render_field(form.photo, accept="image/*") }}
+      {% if not feature_on("photo_editor") %}
+        {# photo_preview.js shows the picked photo here before saving. #}
+        <img class="photo-preview" alt="{{ _('Your new photo') }}" data-photo-preview hidden>
+      {% endif %}
       {# Always there: the server removes a plain background when the photo
          is saved (services/images.py). Only the preview and the brush
          editor below belong to the "photo_editor" switch in config.py. #}
@@ -115,5 +119,7 @@
   {% endif %}
   {% if feature_on("photo_editor") %}
     <script src="{{ url_for('static', filename='js/photo_review.js') }}"></script>
+  {% else %}
+    <script src="{{ url_for('static', filename='js/photo_preview.js') }}"></script>
   {% endif %}
 {% endblock %}

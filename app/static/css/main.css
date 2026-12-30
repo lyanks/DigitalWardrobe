@@ -921,6 +921,16 @@ a:hover {
     background: var(--color-photo-bg);
     border-radius: var(--radius);
 }
+/* The photo you just picked, under the file input (photo_preview.js). */
+img[data-photo-preview] {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 0 0 var(--space);
+}
+img[data-photo-preview][hidden] {
+    display: none;
+}
 
 .actions {
     display: flex;

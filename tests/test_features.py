@@ -110,6 +110,14 @@ def test_item_form_has_no_photo_editor_or_ai(site, client):
     assert "data-details-url" not in html
 
 
+def test_item_form_still_shows_the_picked_photo(site, client):
+    """Without the editor a small script shows the photo, not just its name."""
+    register(client)
+    html = page(client, "/items/new")
+    assert "photo_preview.js" in html
+    assert "data-photo-preview" in html
+
+
 def test_wish_form_keeps_the_link_field_but_not_autofill(site, client):
     register(client)
     html = page(client, "/items/wishlist/new")

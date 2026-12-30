@@ -280,6 +280,9 @@ msgstr "Поточний пароль"
 msgid "Current photo"
 msgstr "Поточне фото"
 
+msgid "Your new photo"
+msgstr "Твоє нове фото"
+
 msgid "Day"
 msgstr "День"
 
