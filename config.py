@@ -33,11 +33,19 @@ class Config:
     # Empty = nobody is admin.
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").strip().lower()
 
-    # AI help (photo -> details). Get a key at console.anthropic.com and put
-    # it in .env. Empty = the AI buttons are hidden and nothing is sent.
+    # AI help (photo -> details, pin -> outfit). Two AIs can answer; the
+    # rest of the app doesn't care which (app/services/ai.py).
+    # AI_PROVIDER=gemini (default) or claude, in .env.
+    AI_PROVIDER = os.environ.get("AI_PROVIDER", "gemini").strip().lower()
+    # Gemini: get a key at aistudio.google.com ("Get API key"). The free
+    # tier costs $0, but Google may use what we send to improve its
+    # products. Empty = the AI buttons are hidden and nothing is sent.
+    GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    # Claude: get a key at console.anthropic.com. The cheapest model is
+    # plenty for tagging. To try a smarter one, set
+    # AI_MODEL=claude-sonnet-5-5 in .env (about 20 times the price).
     ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    # The cheapest Claude model is plenty for tagging. To try a smarter one,
-    # set AI_MODEL=claude-sonnet-5-5 in .env (about 20 times the price).
     AI_MODEL = os.environ.get("AI_MODEL", "claude-haiku-5-5")
     # Requests per person per day, so nobody can run up the bill.
     AI_DAILY_LIMIT = int(os.environ.get("AI_DAILY_LIMIT", "30"))
@@ -81,8 +89,12 @@ class TestConfig(Config):
     GOOGLE_CLIENT_ID = "test-client-id"
     GOOGLE_CLIENT_SECRET = "test-client-secret"
     ADMIN_EMAIL = "boss@example.com"
-    # Tests never talk to the real AI: they swap ask_claude for a fake.
+    # Tests never talk to the real AI: they swap ask_ai (or the SDK
+    # client) for a fake. Most AI tests were written for Claude;
+    # tests/test_gemini.py switches to Gemini itself.
+    AI_PROVIDER = "claude"
     ANTHROPIC_API_KEY = "test-key"
+    GEMINI_API_KEY = "test-key"
     # Tests check every feature, so all are on. tests/test_features.py
     # switches some off to check that they really disappear.
     FEATURES_OFF = set()
