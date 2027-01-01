@@ -147,7 +147,7 @@ def fake_claude(monkeypatch):
                 "color": "black", "seasons": ["autumn", "winter"],
                 "styles": ["streetwear"], "moods": ["classy"], "brand": ""}
 
-    monkeypatch.setattr(autotag, "ask_claude", fake)
+    monkeypatch.setattr(autotag, "ask_ai", fake)
     return asked
 
 
@@ -194,14 +194,14 @@ def test_ai_errors_become_friendly_messages(client, monkeypatch):
     def broken(*args, **kwargs):
         raise ai.AiError("Couldn't reach the AI. Try again.")
 
-    monkeypatch.setattr(autotag, "ask_claude", broken)
+    monkeypatch.setattr(autotag, "ask_ai", broken)
     response = post_photo(client)
     assert response.status_code == 503
     assert response.get_json()["error"] == "Couldn't reach the AI. Try again."
 
 
-def test_ask_claude_sends_image_and_schema(app, monkeypatch):
-    """The real ask_claude, with a fake SDK client: checks what we send."""
+def test_ask_ai_claude_sends_image_and_schema(app, monkeypatch):
+    """The real ask_ai on Claude, with a fake SDK client: checks what we send."""
     sent = {}
 
     class FakeMessages:
@@ -223,7 +223,7 @@ def test_ask_claude_sends_image_and_schema(app, monkeypatch):
     monkeypatch.setattr(ai, "_client", lambda: FakeClient())
     schema = {"type": "object", "properties": {"ok": {"type": "boolean"}},
               "required": ["ok"], "additionalProperties": False}
-    assert ai.ask_claude("hi", schema, image_bytes=b"abc") == {"ok": True}
+    assert ai.ask_ai("hi", schema, image_bytes=b"abc") == {"ok": True}
     assert sent["model"] == "claude-haiku-5-5"
     assert sent["output_config"]["format"]["schema"] == schema
     image = sent["messages"][0]["content"][0]

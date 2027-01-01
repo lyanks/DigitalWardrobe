@@ -1,4 +1,4 @@
-"""Make a saved pin with your own clothes, with Claude (see ai.py).
+"""Make a saved pin with your own clothes, with AI (see ai.py).
 
 The model gets the pin's picture and a short text list of your clean
 clothes, one line each:
@@ -12,13 +12,14 @@ checks them against your wardrobe and the outfit rules.
 
 Cost with Claude Haiku 5.5: the picture is ~1,000-1,600 tokens, 100
 items ~1,500, the answer ~300. About $0.001 per suggestion.
+On Gemini's free tier it costs nothing (see ai.py).
 """
 import os
 
 from flask import current_app
 from flask_babel import gettext as _
 
-from app.services.ai import AiError, ask_claude
+from app.services.ai import AiError, ask_ai
 from app.services.autotag import small_jpeg
 
 # Plenty for a real wardrobe; keeps the cost of one request bounded.
@@ -83,5 +84,5 @@ def match_pin(idea, items, language="English"):
     image_bytes, image_url = _picture(idea)
     usable = [item for item in items if not item.in_wash][:MAX_ITEMS]
     prompt = PROMPT.format(wardrobe=wardrobe_lines(usable), language=language)
-    return ask_claude(prompt, _schema([item.id for item in usable]),
-                      image_bytes=image_bytes, image_url=image_url, max_tokens=1024)
+    return ask_ai(prompt, _schema([item.id for item in usable]),
+                  image_bytes=image_bytes, image_url=image_url, max_tokens=1024)

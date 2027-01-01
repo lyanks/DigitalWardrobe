@@ -1,4 +1,4 @@
-"""Guess an item's details from its photo, with Claude (see ai.py).
+"""Guess an item's details from its photo, with AI (see ai.py).
 
 suggest_details(photo bytes) -> {"name": "Black leather bomber jacket",
 "category_id": 4, "color": "black", "seasons": ["autumn", "winter"],
@@ -11,14 +11,14 @@ straight into the form, and nothing new sneaks into the database.
 
 Cost: the photo is shrunk to 512 px first, about 350 tokens. With the
 instructions and lists that's ~900 tokens in and ~150 out: about $0.0002
-per photo with Claude Haiku 5.5.
+per photo with Claude Haiku 5.5, nothing on Gemini's free tier.
 """
 import io
 
 from PIL import Image, ImageOps
 
 from app import options
-from app.services.ai import ask_claude
+from app.services.ai import ask_ai
 
 # Big enough to see the fabric and a logo, small enough to be cheap.
 AI_IMAGE_SIZE = 512
@@ -78,7 +78,7 @@ def suggest_details(image_bytes):
     seasons = [value for value in options.values("season") if value != "all"]
     schema = _schema(list(categories), options.values("color"), seasons,
                      options.values("style"), options.values("mood"))
-    answer = ask_claude(PROMPT, schema, image_bytes=small_jpeg(image_bytes))
+    answer = ask_ai(PROMPT, schema, image_bytes=small_jpeg(image_bytes))
     answer["category_id"] = categories.get(answer.pop("category", None))
     answer["name"] = (answer.get("name") or "").strip()[:100]
     answer["brand"] = (answer.get("brand") or "").strip()[:60]
